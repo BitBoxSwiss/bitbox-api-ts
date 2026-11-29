@@ -202,8 +202,8 @@ function parseUintValue(value: unknown): bigint {
     return BigInt(value);
   }
   if (typeof value === 'number') {
-    if (!Number.isInteger(value) || value < 0) {
-      throw new TypedMessageError('Number is not an uint');
+    if (!Number.isSafeInteger(value) || value < 0) {
+      throw new TypedMessageError('Number is not a safe uint');
     }
     return BigInt(value);
   }
@@ -224,8 +224,8 @@ function parseIntValue(value: unknown): bigint {
     return BigInt(value);
   }
   if (typeof value === 'number') {
-    if (!Number.isInteger(value)) {
-      throw new TypedMessageError('Number is not an int');
+    if (!Number.isSafeInteger(value)) {
+      throw new TypedMessageError('Number is not a safe int');
     }
     return BigInt(value);
   }

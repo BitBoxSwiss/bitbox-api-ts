@@ -777,6 +777,9 @@ export class PairedBitBox {
   /**
    * Sign an EIP-712 typed message.
    *
+   * Integer fields accept only safe `number` values. Use decimal strings or `bigint`
+   * for larger values, constructed before any lossy number conversion.
+   *
    * `use_antiklepto` defaults to `true` when omitted.
    */
   async ethSignTypedMessage(

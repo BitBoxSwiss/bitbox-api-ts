@@ -178,6 +178,71 @@ describe('encodeValue', () => {
     }
   });
 
+  it.each(['uint256', 'int256'])('accepts safe integer numbers for %s', (type) => {
+    const typ = parseType(type, empty);
+    for (const [value, expected] of [
+      [0, type === 'uint256' ? '' : '00'],
+      [128.0, type === 'uint256' ? '80' : '0080'],
+      [1e3, '03e8'],
+      [Number.MAX_SAFE_INTEGER, '1fffffffffffff'],
+    ] as const) {
+      expect(Buffer.from(encodeValue(typ, value)).toString('hex')).toBe(expected);
+    }
+  });
+
+  it('accepts the negative safe integer boundary', () => {
+    const typ = parseType('int256', empty);
+    expect(Buffer.from(encodeValue(typ, Number.MIN_SAFE_INTEGER)).toString('hex'))
+      .toBe('e0000000000001');
+  });
+
+  it.each(['uint256', 'int256'])('rejects unsafe and noninteger numbers for %s', (type) => {
+    const typ = parseType(type, empty);
+    for (const value of [
+      Number.MAX_SAFE_INTEGER + 1,
+      JSON.parse('9007199254740993'),
+      JSON.parse('18446744073709551617'),
+      128.5,
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+    ]) {
+      expect(() => encodeValue(typ, value)).toThrow(
+        expect.objectContaining({ code: 'eth-typed-message' }),
+      );
+    }
+  });
+
+  it('rejects negative unsafe integer numbers', () => {
+    const typ = parseType('int256', empty);
+    for (const value of [Number.MIN_SAFE_INTEGER - 1, JSON.parse('-9007199254740993')]) {
+      expect(() => encodeValue(typ, value)).toThrow(
+        expect.objectContaining({ code: 'eth-typed-message' }),
+      );
+    }
+  });
+
+  it.each([
+    ['uint256', '9007199254740993', '20000000000001'],
+    ['int256', '9007199254740993', '20000000000001'],
+    ['int256', '-9007199254740993', 'dfffffffffffff'],
+    ['uint256', '18446744073709551617', '010000000000000001'],
+  ])('preserves exact %s value %s as a string or bigint', (type, value, expected) => {
+    const typ = parseType(type, empty);
+    for (const input of [value, BigInt(value)]) {
+      expect(Buffer.from(encodeValue(typ, input)).toString('hex')).toBe(expected);
+    }
+  });
+
+  it.each(['uint256', 'int256'])('rejects decimal and exponent strings for %s', (type) => {
+    const typ = parseType(type, empty);
+    for (const value of ['128.0', '1e3']) {
+      expect(() => encodeValue(typ, value)).toThrow(
+        expect.objectContaining({ code: 'eth-typed-message' }),
+      );
+    }
+  });
+
   it('encodes booleans', () => {
     expect(Array.from(encodeValue(parseType('bool', empty), false))).toEqual([0]);
     expect(Array.from(encodeValue(parseType('bool', empty), true))).toEqual([1]);

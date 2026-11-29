@@ -228,6 +228,12 @@ await bb02.ethSignMessage(1n, keypath, msg);
 EIP-712 typed messages are passed as JavaScript values. `use_antiklepto`
 defaults to `true` when omitted.
 
+Pass integer fields as safe integer `number`s, decimal strings, or `bigint`s.
+Values outside `±(2^53 - 1)` must use strings or `bigint`s built from the
+original exact value; JavaScript may already round large numeric literals or
+parsed JSON numbers before this call. Converting a rounded `number` to a
+string or `bigint` cannot recover the lost digits.
+
 ```ts
 await bb02.ethSignTypedMessage(1n, keypath, typedData);
 ```

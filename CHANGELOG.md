@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Reject unsafe JavaScript numbers in EIP-712 integer fields. Pass values outside
+  `±(2^53 - 1)` as decimal strings or `bigint`s.
 - Preserve the sign of positive EIP-712 signed integers supplied as JavaScript numbers.
 - Reset unfinished sessions when connecting to firmware v9.28.0 or newer, allowing host
   reconnects while the device remains powered on.
