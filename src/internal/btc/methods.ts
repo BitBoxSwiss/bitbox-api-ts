@@ -260,7 +260,7 @@ async function btcSign(
     requireVersion(info, { major: 9, minor: 24, patch: 0 });
   }
 
-  const signatures: Uint8Array[] = [];
+  const signatures = new Array<Uint8Array>(transaction.inputs.length);
   let nextResponse = await queryBtcSignNext(channel, {
     case: 'btcSignInit',
     value: create(BTCSignInitRequestSchema, {
@@ -282,7 +282,7 @@ async function btcSign(
       case BTCSignNextResponse_Type.INPUT: {
         const inputIndex = nextResponse.index;
         const input = transaction.inputs[inputIndex];
-        if (input === undefined) {
+        if (input === undefined || signatures[inputIndex] !== undefined) {
           throw unexpectedResponse();
         }
         const scriptConfig = transaction.scriptConfigs[input.scriptConfigIndex];
@@ -328,7 +328,10 @@ async function btcSign(
           if (!nextResponse.hasSignature) {
             throw unexpectedResponse();
           }
-          signatures.push(nextResponse.signature);
+          if (nextResponse.signature.length !== 64) {
+            throw btcSignError('signature must be 64 bytes');
+          }
+          signatures[inputIndex] = nextResponse.signature;
         }
         if (inputIndex === transaction.inputs.length - 1) {
           isInputsPass2 = true;
@@ -406,6 +409,11 @@ async function btcSign(
         break;
       }
       case BTCSignNextResponse_Type.DONE:
+        for (const signature of signatures) {
+          if (signature === undefined || signature.length === 0) {
+            throw btcSignError('missing signature for transaction input');
+          }
+        }
         return signatures;
       case BTCSignNextResponse_Type.HOST_NONCE:
       case BTCSignNextResponse_Type.PAYMENT_REQUEST:
