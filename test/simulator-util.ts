@@ -24,7 +24,7 @@ export type SimulatorScreen =
   | { type: 'confirm'; title: string; body: string }
   | { type: 'transaction_address'; amount: string; address: string }
   | { type: 'transaction_fee'; amount: string; fee: string }
-  | { type: 'status'; title: string; body: string }
+  | { type: 'status'; body: string }
   | { type: 'swap'; title: string; from: string; to: string };
 
 function screenEndMarker(start: string): string | undefined {
@@ -104,15 +104,9 @@ function parseScreenBlock(
       return { type: 'transaction_fee', amount: amount!, fee: fee! };
     }
     case 'STATUS SCREEN START': {
-      const titleLine = lines[0];
-      if (titleLine === undefined || !titleLine.startsWith('TITLE: ')) {
-        throw new Error(`simulator stdout line ${blockLine}: missing TITLE field`);
-      }
-      return {
-        type: 'status',
-        title: titleLine.slice('TITLE: '.length),
-        body: lines.slice(1).join('\n'),
-      };
+      // The C simulator labels the entire status message as TITLE.
+      const [body] = parseScreenFields(lines, blockLine, ['TITLE']);
+      return { type: 'status', body: body! };
     }
     case 'CONFIRM SWAP SCREEN START': {
       const [title, from, to] = parseScreenFields(
