@@ -34,6 +34,7 @@ export async function deviceInfo(channel: EncryptedChannel): Promise<DeviceInfo>
     mnemonicPassphraseEnabled: value.mnemonicPassphraseEnabled,
     securechipModel: value.securechipModel,
     monotonicIncrementsRemaining: value.monotonicIncrementsRemaining,
+    ...(value.bootloaderVersion !== undefined && { bootloaderVersion: value.bootloaderVersion }),
   };
 }
 

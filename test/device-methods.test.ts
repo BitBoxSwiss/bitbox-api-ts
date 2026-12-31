@@ -148,6 +148,19 @@ describe('device methods', () => {
       monotonicIncrementsRemaining: 42,
     });
     expect('passwordStretchingAlgo' in result).toBe(false);
+    expect(result).not.toHaveProperty('bootloaderVersion');
+  });
+
+  it.each(['1.2.3', ''])('deviceInfo preserves a reported bootloader version of %j', async (bootloaderVersion) => {
+    const channel = new FakeDeviceChannel(create(ResponseSchema, {
+      response: {
+        case: 'deviceInfo',
+        value: create(DeviceInfoResponseSchema, { bootloaderVersion }),
+      },
+    }));
+    const paired = new PairedBitBox({ channel, info: INFO, close(): void {} });
+
+    await expect(paired.deviceInfo()).resolves.toHaveProperty('bootloaderVersion', bootloaderVersion);
   });
 
   it('rootFingerprint returns lowercase hex', async () => {

@@ -91,6 +91,8 @@ export type DeviceInfo = {
   mnemonicPassphraseEnabled: boolean;
   securechipModel: string;
   monotonicIncrementsRemaining: number;
+  /** Marketing version of the stage1 bootloader, when reported by the firmware. */
+  bootloaderVersion?: string;
 };
 
 export type BtcSimpleType = 'p2wpkhP2sh' | 'p2wpkh' | 'p2tr';
