@@ -101,6 +101,10 @@ const RELAXED_FUNCTIONS: Record<string, string[]> = {
 };
 
 const RELAXED_TYPE_ALIASES: Record<string, string[]> = {
+  // Firmware may provide the stage1 version in addition to the legacy WASM fields.
+  DeviceInfo: [
+    '{ name: string; initialized: boolean; version: string; mnemonicPassphraseEnabled: boolean; securechipModel: string; monotonicIncrementsRemaining: number; bootloaderVersion?: string; }',
+  ],
   // Runtime-compatible correction: the old wasm package declared these byte
   // returns as Uint8Array, but serde-wasm-bindgen returned plain JS arrays.
   BtcSignMessageSignature: [
